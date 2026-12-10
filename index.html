@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11100f">
+  <title>年龄确认</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11100f;
+      --panel: #090909;
+      --orange: #ff9a32;
+      --cream: #f5f3f0;
+      --muted: #c6c2bf;
+      --line: #524d48;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: max(20px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      color: var(--cream);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse at 18% 42%, #312119 0%, transparent 55%),
+        radial-gradient(ellipse at 100% 100%, #22252b 0%, transparent 54%),
+        var(--bg);
+    }
+
+    .gate {
+      width: min(100%, 580px);
+      padding: clamp(20px, 5vw, 34px);
+      text-align: center;
+      border: 1px solid #352c25;
+      border-top: 3px solid var(--orange);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 24px 70px #0008;
+    }
+
+    .toolbar { text-align: left; }
+    .language {
+      min-height: 44px;
+      padding: 6px 12px;
+      border: 1px solid #47433f;
+      border-radius: 8px;
+      color: var(--cream);
+      background: #232120;
+      font: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: clamp(28px, 7vw, 46px) 0 22px;
+      font-weight: 750;
+      font-size: clamp(17px, 4vw, 21px);
+      letter-spacing: 0.08em;
+    }
+    .age-mark {
+      display: inline-grid;
+      place-items: center;
+      min-width: 47px;
+      aspect-ratio: 1;
+      border: 2px solid var(--orange);
+      border-radius: 50%;
+      color: var(--orange);
+      font: 800 17px/1 system-ui, sans-serif;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 44px);
+      line-height: 1.24;
+      font-weight: 800;
+    }
+
+    .notice { margin-top: clamp(22px, 5vw, 30px); }
+    .notice-title {
+      display: inline-block;
+      margin: 0;
+      padding: 8px 18px;
+      border: 1px dashed #817974;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .notice-copy {
+      max-width: 30em;
+      margin: 16px auto 4px;
+      color: var(--muted);
+      font-size: clamp(15px, 3.8vw, 18px);
+      line-height: 1.8;
+    }
+
+    .actions { display: grid; gap: 12px; margin-top: clamp(24px, 6vw, 38px); }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible, select:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+    .notice-link {
+      min-height: 44px;
+      padding: 4px 8px;
+      border: 0;
+      background: none;
+      color: var(--orange);
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .notice-link:hover { text-decoration: underline; }
+
+    .age-choice {
+      min-height: clamp(56px, 10vw, 72px);
+      padding: 10px 16px;
+      border: 1px solid #817974;
+      border-radius: 999px;
+      color: var(--cream);
+      background: #131211;
+      font-size: clamp(16px, 4vw, 20px);
+      font-weight: 750;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+    .age-choice:hover { border-color: var(--orange); background: #211810; }
+    .age-choice:active { background: #342213; }
+
+    dialog {
+      width: min(calc(100% - 36px), 440px);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      color: var(--cream);
+      background: #171516;
+      box-shadow: 0 30px 100px rgba(0,0,0,.8), 0 0 48px rgba(255,106,0,.19);
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.76); backdrop-filter: blur(7px); }
+    dialog[open] { animation: pop 220ms cubic-bezier(.2,.8,.2,1) both; }
+
+    .modal-body { padding: 34px 30px 30px; text-align: center; }
+    .modal-mark { font-size: 44px; line-height: 1; margin-bottom: 16px; }
+    .modal-text { margin: 0; font-size: clamp(24px, 6vw, 34px); font-weight: 800; }
+    .modal-description { margin: 12px 0 0; color: var(--muted); line-height: 1.7; }
+    .close {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 24px;
+      border: 0;
+      border-radius: 999px;
+      color: #160b03;
+      background: var(--orange);
+      font-weight: 750;
+    }
+
+    @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="gate" aria-labelledby="page-title">
+    <div class="toolbar">
+      <select class="language" id="language" aria-label="页面语言 / Page language">
+        <option value="zh-CN" lang="zh-CN">简体中文</option>
+        <option value="en" lang="en">English</option>
+      </select>
+    </div>
+    <div class="brand">
+      <span class="age-mark" aria-hidden="true">18+</span>
+      <span data-en="Midnight Screening">午夜放映室</span>
+    </div>
+    <h1 id="page-title" data-en="Age confirmation">访问前请确认年龄</h1>
+    <section class="notice" aria-labelledby="notice-title">
+      <h2 class="notice-title" id="notice-title" data-en="Notice to visitors">对用户的通知</h2>
+      <p class="notice-copy" data-en="This page simulates an age check. Choose whether you are 18 or older. Your choice only opens a message here and is never saved or sent.">此页面模拟年龄限制提示。请选择您是否已年满 18 岁。您的选择只会触发本页提示，不会被记录或发送。</p>
+      <button class="notice-link" id="about-button" type="button" aria-haspopup="dialog" data-en="About this page">了解页面说明</button>
+    </section>
+    <div class="actions">
+      <button class="age-choice" type="button" aria-haspopup="dialog" data-message="你想屁吃" data-en="I am 18 or older · Enter">我已满 18 岁 · 进入</button>
+      <button class="age-choice" type="button" aria-haspopup="dialog" data-message="没满18 你想啥" data-en="I am under 18 · Exit">我未满 18 岁 · 退出</button>
+    </div>
+  </main>
+
+  <dialog id="prank-dialog" aria-labelledby="modal-message" aria-describedby="modal-description">
+    <div class="modal-body">
+      <div class="modal-mark" aria-hidden="true" id="modal-mark">😏</div>
+      <h2 class="modal-text" id="modal-message"></h2>
+      <p class="modal-description" id="modal-description" hidden></p>
+      <button class="close" type="button" autofocus data-en="Got it">知道了</button>
+    </div>
+  </dialog>
+
+  <script>
+    const dialog = document.querySelector('#prank-dialog');
+    const message = document.querySelector('#modal-message');
+    const description = document.querySelector('#modal-description');
+    const mark = document.querySelector('#modal-mark');
+    const closeButton = dialog.querySelector('.close');
+    const language = document.querySelector('#language');
+    const translations = Array.from(document.querySelectorAll('[data-en]'), (element) => ({
+      element,
+      chinese: element.textContent
+    }));
+
+    function updateLanguage() {
+      const english = language.value === 'en';
+      document.documentElement.lang = english ? 'en' : 'zh-CN';
+      document.title = english ? 'Age confirmation' : '年龄确认';
+      for (const { element, chinese } of translations) {
+        element.textContent = english ? element.dataset.en : chinese;
+      }
+    }
+
+    function showMessage(title, { details = '', lang = 'zh-CN' } = {}) {
+      message.textContent = title;
+      message.lang = lang;
+      description.textContent = details;
+      description.hidden = !details;
+      mark.hidden = Boolean(details);
+      dialog.showModal();
+    }
+
+    language.addEventListener('change', updateLanguage);
+    window.addEventListener('pageshow', updateLanguage);
+
+    document.querySelector('#about-button').addEventListener('click', () => {
+      if (language.value === 'en') {
+        showMessage('About this page', {
+          details: 'This is a prank page with no adult content, external links, or data collection.',
+          lang: 'en'
+        });
+      } else {
+        showMessage('关于这个页面', { details: '这只是一个恶搞网页。页面没有成人内容、外部链接或数据采集。' });
+      }
+    });
+
+    document.querySelectorAll('[data-message]').forEach((button) => {
+      button.addEventListener('click', () => showMessage(button.dataset.message));
+    });
+
+    closeButton.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  </script>
+</body>
+</html>
